@@ -25,19 +25,19 @@ class VisionConfig:
 class ControlConfig:
     # steering: PID on the sideways offset of the lane center (image width = +-1)
     near: float = 0.15               # where to measure the near offset: 0 = image bottom, 1 = horizon (of the visible lane)
-    far: float = 0.55                # far offset (look-ahead)
-    far_weight: float = 0.9          # steering error = far_weight*far + (1-far_weight)*near
-    kp: float = 1.6
-    ki: float = 0.05
-    kd: float = 0.15
+    far: float = 0.597                # far offset (look-ahead)
+    far_weight: float = 0.903          # steering error = far_weight*far + (1-far_weight)*near
+    kp: float = 1.668
+    ki: float = 0.087
+    kd: float = 0.104
     i_limit: float = 0.3             # anti-windup: max |integral term| in error units
-    steer_smooth: float = 0.3        # low-pass on the wheel output (0 = none, closer to 1 = slower)
+    steer_smooth: float = 0.107        # low-pass on the wheel output (0 = none, closer to 1 = slower)
     steer_trim: float = 0.0          # wheel offset in % if the real steering is not centered at 50
     # speed: fast on straights, slow in curves and when little road is visible
-    speed_max: float = 60.0
-    speed_min: float = 35.0
-    curve_slowdown: float = 0.8      # how strongly the far offset reduces speed
-    vis_slowdown: float = 0.6        # how strongly short visibility reduces speed
+    speed_max: float = 77.387
+    speed_min: float = 34.971
+    curve_slowdown: float = 1.39      # how strongly the far offset reduces speed
+    vis_slowdown: float = 0.868        # how strongly short visibility reduces speed
     accel_per_s: float = 60.0        # max speed increase per second (braking is immediate)
     lost_decay: float = 0.9          # speed multiplier per frame while the lane is lost (safety stop)
 

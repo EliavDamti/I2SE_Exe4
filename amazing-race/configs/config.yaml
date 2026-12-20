@@ -26,17 +26,17 @@ vision:
 
 control:
   near: 0.15             # steering looks at two points on the center line: near ...
-  far: 0.55              # ... and far (0 = bottom of the visible lane, 1 = its far end)
-  far_weight: 0.9
-  kp: 1.6                # PID gains on the sideways error (image width = +-1)
-  ki: 0.05
-  kd: 0.15
-  steer_smooth: 0.3
-  steer_trim: 0.0        # wheel offset in % if the real steering is not centered at 50
-  speed_max: 60          # %
-  speed_min: 35
-  curve_slowdown: 0.8
-  vis_slowdown: 0.6
+  far: 0.597              # ... and far (0 = bottom of the visible lane, 1 = its far end)
+  far_weight: 0.903
+  kp: 1.668                # PID gains on the sideways error (image width = +-1)
+  ki: 0.087
+  kd: 0.104
+  steer_smooth: 0.107
+  steer_trim: 0.0      # wheel offset in % if the real steering is not centered at 50
+  speed_max: 77.387          # %
+  speed_min: 34.971
+  curve_slowdown: 1.39
+  vis_slowdown: 0.868
   accel_per_s: 60
 
 run:
