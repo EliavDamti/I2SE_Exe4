@@ -1,0 +1,14 @@
+# All tunable numbers live here. Sprint 1 only has the simulator section.
+sim:
+  width: 640
+  height: 360
+  hfov_deg: 100.0        # camera field of view
+  cam_height_m: 0.05     # how low the camera sits
+  cam_pitch_deg: 12.0    # tilt down
+  max_speed_mps: 2.0     # speed 100 % = this
+  max_steer_deg: 30.0    # wheel 0 % / 100 % = full left / right
+  steer_tau_s: 0.10      # servo lag
+  speed_tau_s: 0.30      # motor lag
+  lane_width_m: 0.45
+  noise_sigma: 4.0
+  fps: 30

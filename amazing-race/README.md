@@ -3,7 +3,7 @@
 A computer drives a mini RC car **by itself**. It watches the car's FPV (first-person) camera, finds the middle of the lane,
 and outputs two numbers every frame: **Wheel** and **Speed**. No human in the loop.
 
-> Status: **Sprint 0 (setup, scope, SRS)**. No code yet - see [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Sprint 1 done (simulator)**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md).
 
 ## The problem
 
@@ -32,7 +32,7 @@ Out of scope: reverse driving, obstacles / other cars, learning-heavy approaches
 - **Python 3.10+**, **OpenCV + NumPy** for vision, plain Python for control and simulation.
 - Config in one **`config.yaml`** (PyYAML); tests with **pytest**.
 - **Web UI** (small Flask or FastAPI page, opened from a smartphone browser) - required by the assignment ("simple web-based app").
-- Simulation: lightweight custom FPV renderer in Python (decision finalized in Sprint 1).
+- Simulation: lightweight custom FPV renderer in Python (chosen in Sprint 1, see docs/01-simulation.md).
 - Car link (Sprint 5): decided once we see the car's controller (likely HTTP/UDP/serial/BLE).
 
 ## Repository layout
@@ -53,11 +53,11 @@ Every run writes to `runs/<timestamp>/`: `original.mp4`, `overlay.mp4`, `log.csv
 
 ## Quick start
 
-Not available yet; arrives with Sprint 2:
-
 ```bash
+cd amazing-race
 pip install -r requirements.txt
-python -m race.run --video recordings/samples/fpv.mp4     # Sprint 2
+python -m sim --track oval       # simulator demo -> runs/sim_demo/oval.mp4
+# python -m race.run --video recordings/samples/fpv.mp4   (Sprint 2) (not yet)
 ```
 
 ## Team / demo overview
