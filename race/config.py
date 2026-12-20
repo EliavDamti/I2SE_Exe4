@@ -43,6 +43,13 @@ class ControlConfig:
 
 
 @dataclass
+class SafetyConfig:
+    video_timeout_s: float = 0.5     # no new camera frame for this long -> Speed 0 (lost-video watchdog)
+    max_run_s: float = 60.0          # a run ends by itself after this long; 0 = no limit
+    heartbeat_hz: float = 20.0       # the car is re-sent the stop command at least this often while video is lost
+
+
+@dataclass
 class RunConfig:
     fps: float = 30.0                # used only if the source does not report a frame rate
     output_dir: str = "runs"
@@ -70,3 +77,7 @@ def load_control(path=None):
 
 def load_run(path=None):
     return _load(RunConfig, "run", path)
+
+
+def load_safety(path=None):
+    return _load(SafetyConfig, "safety", path)

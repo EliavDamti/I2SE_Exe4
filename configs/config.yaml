@@ -42,3 +42,8 @@ control:
 run:
   fps: 30                # only used if the video does not report its frame rate
   output_dir: runs
+
+safety:
+  video_timeout_s: 0.5   # no new camera frame for this long -> Speed 0 (lost-video watchdog)
+  max_run_s: 60          # a run stops by itself after this long (0 = no limit)
+  heartbeat_hz: 20       # stop command re-sent at this rate while the video is lost
