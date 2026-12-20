@@ -3,7 +3,7 @@
 A computer drives a mini RC car **by itself**. It watches the car's FPV (first-person) camera, finds the middle of the lane,
 and outputs two numbers every frame: **Wheel** and **Speed**. No human in the loop.
 
-> Status: **Sprint 4 done (benchmarks, tuning, tests)**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md). Vision: [docs/02-vision-overlay.md](docs/02-vision-overlay.md). Control: [docs/03-control-sim.md](docs/03-control-sim.md). Benchmarks and tuning: [docs/04-benchmark-tuning.md](docs/04-benchmark-tuning.md). Tests: [docs/TESTING.md](docs/TESTING.md).
+> Status: **Sprint 5 in progress (car interface done)**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md). Vision: [docs/02-vision-overlay.md](docs/02-vision-overlay.md). Control: [docs/03-control-sim.md](docs/03-control-sim.md). Benchmarks and tuning: [docs/04-benchmark-tuning.md](docs/04-benchmark-tuning.md). Car interface: [docs/05-car-interface.md](docs/05-car-interface.md). Tests: [docs/TESTING.md](docs/TESTING.md).
 
 ## The problem
 
