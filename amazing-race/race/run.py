@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 from .config import load_control, load_run, load_vision
-from .control import SimpleController
+from .control import Controller
 from .logger import RunLogger
 from .overlay import draw_overlay
 from .sources import VideoSource
@@ -20,7 +20,7 @@ from .vision import LaneDetector
 def process(source, cfg_path, out_root=None, name=None, show=False, max_frames=None):
     run_cfg = load_run(cfg_path)
     src = VideoSource(source, run_cfg.fps)
-    detector, controller = LaneDetector(load_vision(cfg_path)), SimpleController(load_control(cfg_path))
+    detector, controller = LaneDetector(load_vision(cfg_path)), Controller(load_control(cfg_path))
     times = []
     log = RunLogger(out_root or run_cfg.output_dir, src.fps, src.size, name)
     try:
