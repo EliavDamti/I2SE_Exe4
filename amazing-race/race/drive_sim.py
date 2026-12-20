@@ -7,7 +7,10 @@ import argparse
 import json
 import time
 
+import time as _time
+
 import cv2
+import numpy as np
 
 from sim import FpvSim, TRACKS
 from sim.config import load_sim_config
@@ -19,14 +22,19 @@ from .overlay import draw_overlay
 from .vision import LaneDetector
 
 
-def drive(sim: FpvSim, detector, controller, seconds=60.0, logger=None, show=False):
-    """Drive for `seconds` of simulated time. The only input to the driver is the camera frame."""
+def drive(sim: FpvSim, detector, controller, seconds=60.0, logger=None, show=False, stats=None):
+    """Drive for `seconds` of simulated time. The only input to the driver is the camera frame.
+    If `stats` is a dict it is filled with per-frame processing times (ms), |lateral error| (m) and lane-lost count."""
+    ms, lat, lost = [], [], 0
     frame = sim.reset()
     controller.reset()
     info = sim.info()
     for _ in range(int(seconds * sim.cfg.fps)):
+        t0 = _time.perf_counter()
         lane = detector.detect(frame)
         wheel, speed = controller.update(lane)
+        ms.append((_time.perf_counter() - t0) * 1000)
+        lost += not lane.found
         if logger or show:
             over = draw_overlay(frame, lane, wheel, speed)
             if logger:
@@ -36,6 +44,9 @@ def drive(sim: FpvSim, detector, controller, seconds=60.0, logger=None, show=Fal
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
         frame, info = sim.step(wheel, speed)
+        lat.append(abs(info["lateral_error_m"]))
+    if stats is not None:
+        stats.update(ms=np.array(ms), lateral=np.array(lat), lost_frames=lost)
     return info
 
 
