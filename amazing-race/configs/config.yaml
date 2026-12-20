@@ -22,6 +22,7 @@ vision:
   dark_max: 100          # used when auto_threshold is false (and as the start value)
   white_min: 190         # lane markings: brighter than this ...
   white_sat_max: 60      # ... and nearly colorless
+  marking_max_px: 16     # thin white with road on both sides = marking; wider white = curb
 
 control:
   look_ahead: 0.45       # 0 = aim near the car, 1 = aim at the horizon

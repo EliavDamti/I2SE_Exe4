@@ -14,6 +14,7 @@ class VisionConfig:
     dark_max: int = 100              # gray level below which a pixel is road
     white_min: int = 190             # brightness above which low-saturation pixels count as lane marking
     white_sat_max: int = 60
+    marking_max_px: int = 16         # white wider than ~2x this (in proc pixels) is a curb or wall, not a lane marking
     min_run_px: int = 6              # a road run narrower than this (in proc pixels) is ignored
     max_jump_px: int = 40            # how far the lane may shift between two rows
     max_missing_rows: int = 4        # stop scanning upward after this many rows without road
@@ -23,12 +24,22 @@ class VisionConfig:
 
 @dataclass
 class ControlConfig:
-    look_ahead: float = 0.45         # where to aim: 0 = bottom of image, 1 = horizon (fraction of the road region)
-    steer_gain: float = 1.6          # wheel change per unit of normalized lateral error
-    steer_smooth: float = 0.5        # 0 = no smoothing, closer to 1 = more smoothing
+    # steering: PID on the sideways offset of the lane center (image width = +-1)
+    near: float = 0.15               # where to measure the near offset: 0 = image bottom, 1 = horizon (of the visible lane)
+    far: float = 0.55                # far offset (look-ahead)
+    far_weight: float = 0.7          # steering error = far_weight*far + (1-far_weight)*near
+    kp: float = 1.6
+    ki: float = 0.05
+    kd: float = 0.15
+    i_limit: float = 0.3             # anti-windup: max |integral term| in error units
+    steer_smooth: float = 0.3        # low-pass on the wheel output (0 = none, closer to 1 = slower)
+    steer_trim: float = 0.0          # wheel offset in % if the real steering is not centered at 50
+    # speed: fast on straights, slow in curves and when little road is visible
     speed_max: float = 70.0
     speed_min: float = 30.0
-    curve_slowdown: float = 1.5      # how strongly steering reduces speed
+    curve_slowdown: float = 1.2      # how strongly the far offset reduces speed
+    vis_slowdown: float = 0.6        # how strongly short visibility reduces speed
+    accel_per_s: float = 60.0        # max speed increase per second (braking is immediate)
     lost_decay: float = 0.9          # speed multiplier per frame while the lane is lost (safety stop)
 
 
