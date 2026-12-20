@@ -52,7 +52,6 @@ Top-down map of `hairpin` (for reference only, the driver never sees it):
 ## 5. Setup and run
 
 ```bash
-cd amazing-race
 pip install -r requirements.txt
 python -m sim --track oval            # oracle demo for 60 s -> runs/sim_demo/oval.mp4 + oval.png
 python -m sim --track hairpin --show  # same, with a live window (needs a display)

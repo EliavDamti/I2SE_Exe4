@@ -13,7 +13,6 @@ The driver only ever sees the camera image. Ground truth (lap count, lane depart
 
 ## Run
 ```bash
-cd amazing-race
 python -m race.drive_sim --track oval        # also: hairpin, chicane; add --show for a live window
 python -m pytest tests                       # includes closed-loop lap tests (about 1 minute)
 PYTHONPATH=. python3 scripts/quick_laps.py 60 speed_max=80    # fast low-res experiment with config overrides

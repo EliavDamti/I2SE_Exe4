@@ -17,7 +17,7 @@ Each run folder `runs/<timestamp>/` contains `original.mp4`, `overlay.mp4` and `
 
 ## Run it
 ```bash
-cd amazing-race && pip install -r requirements.txt
+pip install -r requirements.txt
 python -m race.run --video recordings/samples/fpv.mp4            # your real FPV clip
 python -m race.run --video 0 --show                              # live camera / phone stream, with a window
 python -m sim --track hairpin && python -m race.run --video runs/sim_demo/hairpin.mp4    # without real footage

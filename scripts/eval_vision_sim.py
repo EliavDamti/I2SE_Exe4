@@ -1,5 +1,5 @@
 """Accuracy check of the vision on simulator video: detected center line vs. the true one (pixels, 640 px wide image).
-Run from amazing-race/:  PYTHONPATH=. python3 scripts/eval_vision_sim.py"""
+Run from the repo root:  PYTHONPATH=. python3 scripts/eval_vision_sim.py"""
 import numpy as np, time
 from sim import FpvSim
 from sim.__main__ import oracle

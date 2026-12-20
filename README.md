@@ -38,7 +38,7 @@ Out of scope: reverse driving, obstacles / other cars, learning-heavy approaches
 ## Repository layout
 
 ```
-amazing-race/
+/
   race/         vision, control, HUD overlay, CSV logger (the actual driver)
   sim/          FPV car simulation
   web/          phone-friendly web UI
@@ -54,7 +54,6 @@ Every run writes to `runs/<timestamp>/`: `original.mp4`, `overlay.mp4`, `log.csv
 ## Quick start
 
 ```bash
-cd amazing-race
 pip install -r requirements.txt
 python -m sim --track oval       # simulator demo -> runs/sim_demo/oval.mp4
 python -m race.benchmark --seconds 30                   # laps, departures, lateral error, FPS in 7 scenarios
