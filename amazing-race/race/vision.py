@@ -39,18 +39,26 @@ class LaneDetector:
                     t, _ = cv2.threshold(px.reshape(-1, 1).astype(np.uint8), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
                     self._dark = 0.8 * self._dark + 0.2 * float(np.clip(t, 40, 160))
         dark = gray < self._dark
-        white = ((hsv[..., 2] > c.white_min) & (hsv[..., 1] < c.white_sat_max)).astype(np.uint8)
-        # a lane marking is thin white with road on both sides; a big white curb is not road
+        light = (~dark & (hsv[..., 1] < c.white_sat_max)).astype(np.uint8)   # colorless and not dark: white, grey, floor
+        # a lane marking is a thin light stripe with road on both sides; a wide light area (curb, floor) is not road
         k = c.marking_max_px
         d8 = dark.astype(np.uint8)
         right = cv2.dilate(d8, np.ones((1, k + 1), np.uint8), anchor=(0, 0))
         left = cv2.dilate(d8, np.ones((1, k + 1), np.uint8), anchor=(k, 0))
-        marking = (white & right & left).astype(bool)
+        marking = (light & right & left).astype(bool)
         mask = (dark | marking).astype(np.uint8)
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))   # bridge dashes
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))    # drop speckles
         mask[:top] = 0
-        return mask.astype(bool), top
+        return self._fill_holes(mask.astype(bool)), top
+
+    @staticmethod
+    def _fill_holes(mask):
+        """Non-road patches completely surrounded by road (a glare spot, a stain) are road."""
+        n, labels = cv2.connectedComponents((~mask).astype(np.uint8), connectivity=4)
+        edge = np.unique(np.concatenate([labels[0], labels[:-1, 0], labels[:-1, -1]]))   # touches top / left / right
+        holes = ~np.isin(labels, edge) & ~mask
+        return mask | holes
 
     # -- step 2: walk up the image, measure the lane in every row ---------
     def _scan(self, mask, top):

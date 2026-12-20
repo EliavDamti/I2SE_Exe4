@@ -22,7 +22,7 @@ python -m race.run --video recordings/samples/fpv.mp4            # your real FPV
 python -m race.run --video 0 --show                              # live camera / phone stream, with a window
 python -m sim --track hairpin && python -m race.run --video runs/sim_demo/hairpin.mp4    # without real footage
 ```
-Tuning knobs (all in `configs/config.yaml`): `vision.horizon`, `vision.roi_top`, `vision.white_min`, `control.look_ahead`, `control.steer_gain`, speeds.
+Tuning knobs (all in `configs/config.yaml`): `vision.horizon`, `vision.roi_top`, `vision.white_sat_max`, the `control:` gains and speeds.
 
 ## Results (simulator footage; see "Not yet done" for real video)
 `PYTHONPATH=. python3 scripts/eval_vision_sim.py` compares the detected center line with the true one projected into the image (640 px wide):
@@ -36,6 +36,6 @@ Tuning knobs (all in `configs/config.yaml`): `vision.horizon`, `vision.roi_top`,
 Speed target (>= 25 FPS, <= 40 ms) is met by a wide margin. The 75th percentile error is 19-46 px: dominated by sharp-curve frames where the lane is cut off by the image edge.
 
 ## Not yet done / known limits
-- **No real FPV footage was available**, so Gate A is demonstrated on simulator video only. Drop clips into `recordings/samples/`, run the command above, and tune `horizon`, `roi_top`, `white_min` (in config) if the real floor, road or lighting differ. This is the first thing to do when the clips arrive.
+- **No real FPV footage was available**, so Gate A is demonstrated on simulator video only. Drop clips into `recordings/samples/`, run the command above, and tune `horizon`, `roi_top`, `white_sat_max` (in config) if the real floor, road or lighting differ. This is the first thing to do when the clips arrive.
 - Vision assumes a dark road with a lighter floor or curbs beside it. Shadows, glare and missing markings are handled only partially (the per-frame threshold and the memory of lane width); they are covered by tests and benchmarks in Sprint 4.
 - Wheel/Speed here are a first, simple estimate; closed-loop tuning (PID, speed planning) is Sprint 3.

@@ -12,8 +12,7 @@ class VisionConfig:
     roi_top: float = 0.40            # ignore the image above this fraction (sky / horizon)
     auto_threshold: bool = True      # find the dark-road level per frame (Otsu); False = use dark_max
     dark_max: int = 100              # gray level below which a pixel is road
-    white_min: int = 190             # brightness above which low-saturation pixels count as lane marking
-    white_sat_max: int = 60
+    white_sat_max: int = 60          # saturation below this = colorless (white / grey); red curbs are excluded
     marking_max_px: int = 16         # white wider than ~2x this (in proc pixels) is a curb or wall, not a lane marking
     min_run_px: int = 6              # a road run narrower than this (in proc pixels) is ignored
     max_jump_px: int = 40            # how far the lane may shift between two rows

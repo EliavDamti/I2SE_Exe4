@@ -21,8 +21,7 @@ vision:
   roi_top: 0.40          # ignore the top part of the image (above the horizon)
   auto_threshold: true   # adapt the "dark road" level per frame
   dark_max: 100          # used when auto_threshold is false (and as the start value)
-  white_min: 190         # lane markings: brighter than this ...
-  white_sat_max: 60      # ... and nearly colorless
+  white_sat_max: 60      # lane markings are colorless (red curbs are not)
   marking_max_px: 16     # thin white with road on both sides = marking; wider white = curb
 
 control:
