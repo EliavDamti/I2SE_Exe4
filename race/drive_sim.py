@@ -15,6 +15,7 @@ import numpy as np
 from sim import FpvSim, TRACKS
 from sim.config import load_sim_config
 
+from .car import SimCar
 from .config import load_control, load_vision
 from .control import Controller
 from .logger import RunLogger
@@ -26,9 +27,9 @@ def drive(sim: FpvSim, detector, controller, seconds=60.0, logger=None, show=Fal
     """Drive for `seconds` of simulated time. The only input to the driver is the camera frame.
     If `stats` is a dict it is filled with per-frame processing times (ms), |lateral error| (m) and lane-lost count."""
     ms, lat, lost = [], [], 0
-    frame = sim.reset()
     controller.reset()
-    info = sim.info()
+    car = SimCar(sim).open()
+    frame, info = car.frame, car.info
     for _ in range(int(seconds * sim.cfg.fps)):
         t0 = _time.perf_counter()
         lane = detector.detect(frame)
@@ -43,7 +44,8 @@ def drive(sim: FpvSim, detector, controller, seconds=60.0, logger=None, show=Fal
                 cv2.imshow("sim race (Q to quit)", over)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
-        frame, info = sim.step(wheel, speed)
+        car.send(wheel, speed)
+        frame, info = car.frame, car.info
         lat.append(abs(info["lateral_error_m"]))
     if stats is not None:
         stats.update(ms=np.array(ms), lateral=np.array(lat), lost_frames=lost)

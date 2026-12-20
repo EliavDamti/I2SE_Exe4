@@ -9,6 +9,7 @@ import time
 import cv2
 import numpy as np
 
+from .car import CarInterface, NullCar
 from .config import load_control, load_run, load_vision
 from .control import Controller
 from .logger import RunLogger
@@ -17,10 +18,11 @@ from .sources import VideoSource
 from .vision import LaneDetector
 
 
-def process(source, cfg_path, out_root=None, name=None, show=False, max_frames=None):
+def process(source, cfg_path, out_root=None, name=None, show=False, max_frames=None, car: CarInterface | None = None):
     run_cfg = load_run(cfg_path)
     src = VideoSource(source, run_cfg.fps)
     detector, controller = LaneDetector(load_vision(cfg_path)), Controller(load_control(cfg_path))
+    car = car or NullCar()
     times = []
     log = RunLogger(out_root or run_cfg.output_dir, src.fps, src.size, name)
     try:
@@ -30,6 +32,7 @@ def process(source, cfg_path, out_root=None, name=None, show=False, max_frames=N
             t0 = time.perf_counter()
             lane = detector.detect(frame)
             wheel, speed = controller.update(lane)
+            car.send(wheel, speed)
             over = draw_overlay(frame, lane, wheel, speed)
             times.append(time.perf_counter() - t0)
             log.write(frame, over, wheel, speed)
@@ -38,6 +41,7 @@ def process(source, cfg_path, out_root=None, name=None, show=False, max_frames=N
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
     finally:
+        car.close()
         log.close()
         src.close()
     ms = np.array(times) * 1000

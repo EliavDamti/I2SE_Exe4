@@ -62,3 +62,15 @@ def test_sim_car_steps_the_simulator():
     f0 = car.frame
     car.send(50, 60)
     assert car.frame.shape == f0.shape and car.info["progress_m"] >= 0
+
+
+def test_video_run_sends_every_command_then_stops(tmp_path):
+    from race.run import process
+    import glob
+    clips = glob.glob("recordings/samples/*.mp4")
+    if not clips:
+        pytest.skip("no sample clip")
+    car = RecordingCar()
+    stats = process(clips[0], "configs/config.yaml", str(tmp_path), max_frames=10, car=car)
+    assert len(car.sent) == stats["frames"] + 1
+    assert car.sent[-1].speed == 0.0
