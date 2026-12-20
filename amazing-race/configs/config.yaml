@@ -12,3 +12,24 @@ sim:
   lane_width_m: 0.45
   noise_sigma: 4.0
   fps: 30
+
+vision:
+  proc_width: 320        # frames are shrunk to this width for speed
+  horizon: 0.34          # where the floor meets the horizon (fraction of image height)
+  roi_top: 0.40          # ignore the top part of the image (above the horizon)
+  auto_threshold: true   # adapt the "dark road" level per frame
+  dark_max: 100          # used when auto_threshold is false (and as the start value)
+  white_min: 190         # lane markings: brighter than this ...
+  white_sat_max: 60      # ... and nearly colorless
+
+control:
+  look_ahead: 0.45       # 0 = aim near the car, 1 = aim at the horizon
+  steer_gain: 1.6
+  steer_smooth: 0.5
+  speed_max: 70
+  speed_min: 30
+  curve_slowdown: 1.5
+
+run:
+  fps: 30                # only used if the video does not report its frame rate
+  output_dir: runs

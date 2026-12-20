@@ -3,7 +3,7 @@
 A computer drives a mini RC car **by itself**. It watches the car's FPV (first-person) camera, finds the middle of the lane,
 and outputs two numbers every frame: **Wheel** and **Speed**. No human in the loop.
 
-> Status: **Sprint 1 done (simulator)**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md).
+> Status: **Sprint 2 done (vision + overlay)**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md). Vision: [docs/02-vision-overlay.md](docs/02-vision-overlay.md).
 
 ## The problem
 
@@ -57,7 +57,7 @@ Every run writes to `runs/<timestamp>/`: `original.mp4`, `overlay.mp4`, `log.csv
 cd amazing-race
 pip install -r requirements.txt
 python -m sim --track oval       # simulator demo -> runs/sim_demo/oval.mp4
-# python -m race.run --video recordings/samples/fpv.mp4   (Sprint 2) (not yet)
+python -m race.run --video recordings/samples/fpv.mp4   # yellow center line + Wheel/Speed -> runs/<time>/ (not yet)
 ```
 
 ## Team / demo overview

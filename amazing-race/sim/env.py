@@ -86,6 +86,23 @@ class FpvSim:
                 "off_track": self.off_track, "departures": self.departures, "lateral_error_m": float(lateral),
                 "heading_error_rad": float(herr), "speed_mps": self.v, "progress_m": self.cum_s}
 
+    def center_in_image(self, n_ahead_m=3.0):
+        """Ground-truth lane center projected into the camera image: (N,2) pixel x,y, nearest first. For benchmarks only."""
+        c, cfg = self.track, self.cfg
+        n = len(c.center)
+        ids = (self.idx + np.arange(0, int(n_ahead_m / 0.01), 2)) % n
+        d = c.center[ids] - [self.x, self.y]
+        cy, sy = np.cos(self.yaw), np.sin(self.yaw)
+        X = cy * d[:, 0] + sy * d[:, 1] - cfg.cam_forward_m
+        Y = -sy * d[:, 0] + cy * d[:, 1]
+        p, h = np.radians(cfg.cam_pitch_deg), cfg.cam_height_m
+        A = X * np.cos(p) + h * np.sin(p)
+        f = (cfg.width / 2) / np.tan(np.radians(cfg.hfov_deg) / 2)
+        keep = A > 0.02
+        u = cfg.width / 2 + f * (-Y / A)
+        v = cfg.height / 2 + f * ((-X * np.sin(p) + h * np.cos(p)) / A)
+        return np.stack([u, v], 1)[keep]
+
     # -- rendering -----------------------------------------------------
     def render(self):
         cam, tr = self.cam, self.track
