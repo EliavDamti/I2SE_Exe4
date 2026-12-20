@@ -5,6 +5,7 @@ Saves original.mp4 (what the car sees), overlay.mp4, log.csv, and metrics.json i
 """
 import argparse
 import json
+import time
 
 import cv2
 
@@ -55,7 +56,8 @@ def main():
     cfg = load_sim_config(a.config)
     sim = FpvSim(a.track, cfg, seed=a.seed)
     det, ctl = LaneDetector(load_vision(a.config)), Controller(load_control(a.config), cfg.fps)
-    with RunLogger(a.out, cfg.fps, (cfg.width, cfg.height), name=None) as log:
+    with RunLogger(a.out, cfg.fps, (cfg.width, cfg.height),
+                   name=time.strftime("%Y%m%d_%H%M%S") + f"_sim_{a.track}") as log:
         info = drive(sim, det, ctl, a.seconds, log, a.show)
         res = summary(info, a.seconds)
         (log.dir / "metrics.json").write_text(json.dumps({"track": a.track, **res}, indent=2))

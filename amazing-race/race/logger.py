@@ -9,7 +9,11 @@ import cv2
 class RunLogger:
     def __init__(self, root="runs", fps=30.0, size=(640, 360), name=None):
         self.fps = float(fps)
-        self.dir = Path(root) / (name or time.strftime("%Y%m%d_%H%M%S"))
+        base = Path(root) / (name or time.strftime("%Y%m%d_%H%M%S"))
+        self.dir, n = base, 1
+        while self.dir.exists() and name is None:       # never overwrite an earlier run
+            n += 1
+            self.dir = base.with_name(f"{base.name}_{n}")
         self.dir.mkdir(parents=True, exist_ok=True)
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
         self._orig = cv2.VideoWriter(str(self.dir / "original.mp4"), fourcc, self.fps, size)

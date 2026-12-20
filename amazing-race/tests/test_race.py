@@ -116,3 +116,9 @@ def test_end_to_end_video_to_artifacts(tmp_path):
     assert s["frames"] == len(rows) == n_over == 90
     assert all(0 <= float(r[2]) <= 100 and 0 <= float(r[3]) <= 100 for r in rows)
     assert s["mean_ms"] < 40
+
+
+def test_logger_never_overwrites_a_previous_run(tmp_path):
+    a, b = RunLogger(tmp_path, size=(16, 16)), RunLogger(tmp_path, size=(16, 16))
+    a.close(); b.close()
+    assert a.dir != b.dir
