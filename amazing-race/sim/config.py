@@ -27,6 +27,7 @@ class SimConfig:
     lane_width_m: float = 0.45
     px_per_m: int = 200              # resolution of the floor texture
     fps: int = 30
+    cmd_delay_frames: int = 0        # latency between a command and the car acting on it (video link + radio)
     substeps: int = 3                # physics steps per rendered frame
 
 

@@ -36,8 +36,8 @@ class ControlConfig:
     steer_trim: float = 0.0          # wheel offset in % if the real steering is not centered at 50
     # speed: fast on straights, slow in curves and when little road is visible
     speed_max: float = 70.0
-    speed_min: float = 30.0
-    curve_slowdown: float = 1.2      # how strongly the far offset reduces speed
+    speed_min: float = 35.0
+    curve_slowdown: float = 0.8      # how strongly the far offset reduces speed
     vis_slowdown: float = 0.6        # how strongly short visibility reduces speed
     accel_per_s: float = 60.0        # max speed increase per second (braking is immediate)
     lost_decay: float = 0.9          # speed multiplier per frame while the lane is lost (safety stop)

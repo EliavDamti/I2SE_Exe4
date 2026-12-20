@@ -11,6 +11,7 @@ sim:
   speed_tau_s: 0.30      # motor lag
   lane_width_m: 0.45
   noise_sigma: 4.0
+  cmd_delay_frames: 0    # command latency; the real car will have some (set ~2-4 to stress-test)
   fps: 30
 
 vision:
@@ -34,8 +35,8 @@ control:
   steer_smooth: 0.3
   steer_trim: 0.0        # wheel offset in % if the real steering is not centered at 50
   speed_max: 70          # %
-  speed_min: 30
-  curve_slowdown: 1.2
+  speed_min: 35
+  curve_slowdown: 0.8
   vis_slowdown: 0.6
   accel_per_s: 60
 

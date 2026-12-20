@@ -1,4 +1,6 @@
 """FPV simulator: step(wheel, speed) -> camera frame + ground-truth info."""
+from collections import deque
+
 import cv2
 import numpy as np
 
@@ -27,6 +29,7 @@ class FpvSim:
         self.yaw = c.heading[0]
         self.v = 0.0
         self.steer = 0.0
+        self._pending = deque([(50.0, 0.0)] * self.cfg.cmd_delay_frames)
         self.frame_idx = 0
         self.t = 0.0
         self.idx = 0
@@ -40,8 +43,8 @@ class FpvSim:
 
     def step(self, wheel, speed):
         cfg = self.cfg
-        wheel = float(np.clip(wheel, 0, 100))
-        speed = float(np.clip(speed, 0, 100))
+        self._pending.append((float(np.clip(wheel, 0, 100)), float(np.clip(speed, 0, 100))))
+        wheel, speed = self._pending.popleft()
         steer_cmd = np.radians((wheel - 50) / 50 * cfg.max_steer_deg)  # + = right
         v_cmd = speed / 100 * cfg.max_speed_mps
         h = self.dt / cfg.substeps
