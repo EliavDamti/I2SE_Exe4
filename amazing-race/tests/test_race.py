@@ -68,10 +68,14 @@ def test_controller_steers_toward_the_lane():
 
 
 def test_controller_clamps_and_slows_in_curves():
-    c = SimpleController(ControlConfig(steer_gain=50, steer_smooth=0))
+    c = SimpleController(ControlConfig(kp=50, steer_smooth=0))
     w, s = c.update(lane(319))
     assert w == 100 and 0 <= s <= 100
-    assert SimpleController().update(lane(300))[1] < SimpleController().update(lane(160))[1]
+    fast, slow = SimpleController(), SimpleController()
+    for _ in range(60):
+        s_fast = fast.update(lane(160))[1]
+        s_slow = slow.update(lane(300))[1]
+    assert s_slow < s_fast
 
 
 def test_controller_stops_when_lane_is_lost():
