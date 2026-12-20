@@ -57,7 +57,7 @@ Every run writes to `runs/<timestamp>/`: `original.mp4`, `overlay.mp4`, `log.csv
 cd amazing-race
 pip install -r requirements.txt
 python -m sim --track oval       # simulator demo -> runs/sim_demo/oval.mp4
-python -m race.run --video recordings/samples/fpv.mp4   # yellow center line + Wheel/Speed -> runs/<time>/ (not yet)
+python -m race.run --video recordings/samples/fpv.mp4   # yellow center line + Wheel/Speed -> runs/<time>/
 ```
 
 ## Team / demo overview
