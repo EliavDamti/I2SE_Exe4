@@ -1,0 +1,67 @@
+"""python -m race.drive_sim --track oval [--seconds 60] [--show]
+
+Fully autonomous run in the simulator: camera frame -> lane detection -> controller -> Wheel/Speed -> simulator.
+Saves original.mp4 (what the car sees), overlay.mp4, log.csv, and metrics.json in runs/<timestamp>/.
+"""
+import argparse
+import json
+
+import cv2
+
+from sim import FpvSim, TRACKS
+from sim.config import load_sim_config
+
+from .config import load_control, load_vision
+from .control import Controller
+from .logger import RunLogger
+from .overlay import draw_overlay
+from .vision import LaneDetector
+
+
+def drive(sim: FpvSim, detector, controller, seconds=60.0, logger=None, show=False):
+    """Drive for `seconds` of simulated time. The only input to the driver is the camera frame."""
+    frame = sim.reset()
+    controller.reset()
+    info = sim.info()
+    for _ in range(int(seconds * sim.cfg.fps)):
+        lane = detector.detect(frame)
+        wheel, speed = controller.update(lane)
+        if logger or show:
+            over = draw_overlay(frame, lane, wheel, speed)
+            if logger:
+                logger.write(frame, over, wheel, speed)
+            if show:
+                cv2.imshow("sim race (Q to quit)", over)
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
+        frame, info = sim.step(wheel, speed)
+    return info
+
+
+def summary(info, seconds):
+    return {"laps": info["laps"], "lap_times_s": [round(t, 2) for t in info["lap_times"]],
+            "departures": info["departures"], "distance_m": round(info["progress_m"], 1), "seconds": seconds}
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="python -m race.drive_sim")
+    ap.add_argument("--track", default="oval", choices=list(TRACKS))
+    ap.add_argument("--seconds", type=float, default=60)
+    ap.add_argument("--config", default="configs/config.yaml")
+    ap.add_argument("--out", default="runs")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--show", action="store_true")
+    a = ap.parse_args()
+    cfg = load_sim_config(a.config)
+    sim = FpvSim(a.track, cfg, seed=a.seed)
+    det, ctl = LaneDetector(load_vision(a.config)), Controller(load_control(a.config), cfg.fps)
+    with RunLogger(a.out, cfg.fps, (cfg.width, cfg.height), name=None) as log:
+        info = drive(sim, det, ctl, a.seconds, log, a.show)
+        res = summary(info, a.seconds)
+        (log.dir / "metrics.json").write_text(json.dumps({"track": a.track, **res}, indent=2))
+    print(f"{a.track}: {res['laps']} laps in {a.seconds:.0f} s, lap times {res['lap_times_s']}, "
+          f"lane departures {res['departures']} -> {log.dir}")
+
+
+if __name__ == "__main__":
+    main()
