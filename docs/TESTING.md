@@ -65,3 +65,9 @@ On real video: `python -m race.benchmark --video clip.mp4` reports lane-found %,
 - [ ] Stop test: cover the camera; the speed must fall to 0 within a second.
 - [ ] Output folder has space; clocks fine; a first low-speed lap is recorded (`original.mp4`, `overlay.mp4`, `log.csv` all present).
 - [ ] Track is lit evenly; no glare spots; markings visible; floor clear of objects.
+
+## Sprint 5 additions
+- `test_car.py`: Wheel/Speed clamping, non-finite values, stop on close, registry, UDP packet bytes and checksum.
+- `test_live.py`: run timeout, Stop button, lost-video watchdog (Speed 0 when frames stop), stop on error.
+- `test_web.py`: web start/stop in the simulator, double start refused, cross-site POST refused.
+- Real hardware: use `scripts/car_check.py` and the checklist in [06-demo-results.md](06-demo-results.md).

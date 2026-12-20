@@ -8,3 +8,5 @@
 | 3 | **Gate B**: control + sim | Fully autonomous (no keyboard input); sim car completes a lap < 60 s with zero lane departures on 3 different tracks; artifact trio saved. |
 | 4 | Benchmarks, config, tests | `config.yaml` drives all tuning; benchmark script reports lap time, laps/min, departures, lateral error, FPS/latency; `TESTING.md` + passing pytest suite. |
 | 5 | Real car & demo pack | Real car completes >= 1 lap < 60 s on the given track; structured set of 1-min runs each with the artifact trio; demo checklist; results & conclusion (sim vs real). |
+
+Status: Sprints 0-4 done. Sprint 5 software is done (car interface + UDP adapter, safety watchdog, web UI, demo pack, checklist); the real-car lap and the sim-vs-real conclusion need the physical test: [docs/06-demo-results.md](06-demo-results.md).

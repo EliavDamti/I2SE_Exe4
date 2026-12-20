@@ -3,7 +3,7 @@
 A computer drives a mini RC car **by itself**. It watches the car's FPV (first-person) camera, finds the middle of the lane,
 and outputs two numbers every frame: **Wheel** and **Speed**. No human in the loop.
 
-> Status: **Sprint 5 in progress (car interface done)**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md). Vision: [docs/02-vision-overlay.md](docs/02-vision-overlay.md). Control: [docs/03-control-sim.md](docs/03-control-sim.md). Benchmarks and tuning: [docs/04-benchmark-tuning.md](docs/04-benchmark-tuning.md). Car interface: [docs/05-car-interface.md](docs/05-car-interface.md). Tests: [docs/TESTING.md](docs/TESTING.md).
+> Status: **Sprint 5 done in software (car interface, safety, web UI, demo pack); real-car laps still to be tested**. Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Simulator: [docs/01-simulation.md](docs/01-simulation.md). Vision: [docs/02-vision-overlay.md](docs/02-vision-overlay.md). Control: [docs/03-control-sim.md](docs/03-control-sim.md). Benchmarks and tuning: [docs/04-benchmark-tuning.md](docs/04-benchmark-tuning.md). Car interface: [docs/05-car-interface.md](docs/05-car-interface.md). Demo pack, checklist, results: [docs/06-demo-results.md](docs/06-demo-results.md). Tests: [docs/TESTING.md](docs/TESTING.md).
 
 ## The problem
 
@@ -57,6 +57,10 @@ Every run writes to `runs/<timestamp>/`: `original.mp4`, `overlay.mp4`, `log.csv
 pip install -r requirements.txt
 python -m sim --track oval       # simulator demo -> runs/sim_demo/oval.mp4
 python -m race.benchmark --seconds 30                   # laps, departures, lateral error, FPS in 7 scenarios
+python -m web.app                                        # phone page: start/stop, live overlay, Wheel/Speed (http://<ip>:8765)
+python -m scripts.demo_pack                              # 1-min runs on all tracks with the artifact trio
+python -m scripts.car_check steer                        # real car bench check (see docs/05)
+python -m scripts.drive_real --seconds 60                # real car, autonomous, with watchdog
 python -m race.tune --trials 30                          # auto-tune the controller in simulation
 python -m race.drive_sim --track oval                   # autonomous 60 s run in the simulator -> runs/<time>_sim_oval/
 python -m race.run --video recordings/samples/fpv.mp4   # yellow center line + Wheel/Speed -> runs/<time>/
