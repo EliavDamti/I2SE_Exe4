@@ -1,0 +1,9 @@
+runs/*
+!runs/.gitkeep
+recordings/*
+!recordings/samples/
+recordings/samples/*
+!recordings/samples/.gitkeep
+__pycache__/
+*.pyc
+.venv/
