@@ -9,7 +9,7 @@ import time
 import cv2
 import numpy as np
 
-from .car import CarInterface, NullCar
+from .car import CarInterface, NullCar, make_car
 from .config import load_control, load_run, load_vision
 from .control import Controller
 from .logger import RunLogger
@@ -55,9 +55,14 @@ def main():
     ap.add_argument("--video", required=True, help="video file, camera index or stream URL")
     ap.add_argument("--config", default="configs/config.yaml")
     ap.add_argument("--out", default=None, help="output root (default: runs/)")
+    ap.add_argument("--car", default="null", help="null (default, video only) or udp (drives the real car)")
+    ap.add_argument("--car-ip", default="172.16.11.1")
+    ap.add_argument("--car-port", type=int, default=23458)
+    ap.add_argument("--throttle-max", type=lambda x: int(x, 0), default=0x8A, help="UDP byte for Speed 100 %%")
     ap.add_argument("--show", action="store_true", help="live window (needs a display)")
     a = ap.parse_args()
-    s = process(a.video, a.config, a.out, show=a.show)
+    opts = {"ip": a.car_ip, "port": a.car_port, "throttle_max": a.throttle_max} if a.car == "udp" else {}
+    s = process(a.video, a.config, a.out, show=a.show, car=make_car(a.car, **opts))
     print(f"{s['frames']} frames | processing {s['mean_ms']:.1f} ms/frame mean, {s['p95_ms']:.1f} ms p95 "
           f"(~{1000 / max(s['mean_ms'], 1e-9):.0f} FPS) | saved to {s['dir']}")
 

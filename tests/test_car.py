@@ -74,3 +74,27 @@ def test_video_run_sends_every_command_then_stops(tmp_path):
     stats = process(clips[0], "configs/config.yaml", str(tmp_path), max_frames=10, car=car)
     assert len(car.sent) == stats["frames"] + 1
     assert car.sent[-1].speed == 0.0
+
+
+def test_udp_packet_layout_and_checksum():
+    from race.car.udp import build_packet
+    p = build_packet(50, 0)
+    assert len(p) == 16 and p[9] == 0x80 and p[10] == 0x80 and p[14] == 0x80 ^ 0x80 ^ 0x80
+    assert build_packet(0, 0)[9] == 0x40 and build_packet(100, 0)[9] == 0xC0
+    q = build_packet(75, 100, throttle_max=0x8A)
+    assert q[10] == 0x8A and q[14] == q[9] ^ q[10] ^ q[11]
+
+
+def test_udp_car_sends_to_address_and_stops_on_close():
+    from race.car.udp import UdpCar
+
+    class S:
+        sent = []
+        def sendto(self, d, a): self.sent.append((d, a))
+        def close(self): self.closed = True
+
+    s = S()
+    with UdpCar("1.2.3.4", 99, sock=s) as car:
+        car.send(100, 100)
+    assert s.sent[0][1] == ("1.2.3.4", 99) and s.sent[0][0][9] == 0xC0
+    assert s.sent[-1][0][10] == 0x80 and s.sent[-1][0][9] == 0x80 and s.closed

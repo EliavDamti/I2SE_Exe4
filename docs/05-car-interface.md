@@ -21,6 +21,7 @@ whether they drive the simulator, a test double or the real RC car.
 | `null` | `NullCar` | discard commands (video replay) |
 | `recording` | `RecordingCar` | keep every command (tests) |
 | `sim` | `SimCar` | the FPV simulator; `send` advances one frame |
+| `udp` | `UdpCar` | the real WiFi FPV car (protocol from [naomital/my-car-control](https://github.com/naomital/my-car-control)) |
 
 ## Adding the real car
 
@@ -36,3 +37,12 @@ car = make_car("http", url="http://192.168.4.1/drive")
 ```
 
 The transport is chosen once the real controller is known; only this adapter changes.
+
+## Real car (UDP)
+
+`python -m race.run --video rtsp://172.16.11.1/live/ch00_1 --car udp` reads the car's camera, drives it, and always sends
+stop on exit. Wheel 0/50/100 maps to steering byte 0x40/0x80/0xC0, Speed 0-100 maps to throttle 0x80 up to `--throttle-max`.
+
+Safety: the only throttle value known to be safe is 0x8A (gentle forward), so `--throttle-max` defaults to it.
+Raise it step by step (e.g. 0x8E, 0x92, ...) with the car lifted or in an open space. The steering direction (higher byte = right)
+follows the reference script's `D` key and still has to be confirmed on the car.

@@ -4,8 +4,9 @@ from typing import Callable
 from .base import STOP, WHEEL_STRAIGHT, SPEED_STOP, CarInterface, Command
 from .null import NullCar, RecordingCar
 from .sim import SimCar
+from .udp import UdpCar
 
-_REGISTRY: dict[str, Callable[..., CarInterface]] = {"null": NullCar, "recording": RecordingCar, "sim": SimCar}
+_REGISTRY: dict[str, Callable[..., CarInterface]] = {"null": NullCar, "recording": RecordingCar, "sim": SimCar, "udp": UdpCar}
 
 
 def register_car(name: str, factory: Callable[..., CarInterface]):
@@ -20,5 +21,5 @@ def make_car(name: str, **options) -> CarInterface:
         raise ValueError(f"unknown car '{name}', available: {sorted(_REGISTRY)}") from None
 
 
-__all__ = ["CarInterface", "Command", "NullCar", "RecordingCar", "SimCar", "STOP", "WHEEL_STRAIGHT", "SPEED_STOP",
+__all__ = ["CarInterface", "Command", "NullCar", "RecordingCar", "SimCar", "UdpCar", "STOP", "WHEEL_STRAIGHT", "SPEED_STOP",
            "make_car", "register_car"]
