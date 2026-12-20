@@ -1,10 +1,10 @@
 """Automatic tuning ("training") of the control parameters by random search in the simulator.
 
-python -m race.tune --trials 40 --seconds 30            # about 5-10 minutes
+python -m race.tune --trials 30 --seconds 20            # about 15 minutes
 python -m race.tune --trials 40 --out configs/tuned.yaml
 python -m race.benchmark --config configs/tuned.yaml     # compare with the default
 
-Every trial drives all tracks under the tuning scenarios (default: ideal + latency, so the result is robust) and gets
+Every trial drives all tracks under the tuning scenarios and several seeds (default: ideal, latency, mild shadow; seeds 1-2) and gets
 score = distance driven (m) - 50 per lane departure. Trial 0 is the current config, so the result is never worse than it.
 Only the `control:` section is searched; vision is calibrated separately (race.calibrate).
 """
@@ -36,16 +36,17 @@ SPACE = {
 
 
 def evaluate(args):
-    params, scenarios, seconds, config_path = args
+    params, scenarios, seconds, config_path, seeds = args
     ctl_cfg = ControlConfig(**params)
     base, total, departures = load_sim_config(config_path), 0.0, 0
     for sc in scenarios:
         cfg = fast_sim_config(base, **SCENARIOS[sc])
         for track in TRACKS:
-            info = drive(FpvSim(track, cfg, seed=0), LaneDetector(load_vision(config_path)),
-                         Controller(ctl_cfg, cfg.fps), seconds)
-            total += info["progress_m"]
-            departures += info["departures"]
+            for seed in seeds:
+                info = drive(FpvSim(track, cfg, seed=seed), LaneDetector(load_vision(config_path)),
+                             Controller(ctl_cfg, cfg.fps), seconds)
+                total += info["progress_m"]
+                departures += info["departures"]
     return params, total - DEPARTURE_PENALTY * departures, total, departures
 
 
@@ -53,7 +54,8 @@ def main():
     ap = argparse.ArgumentParser(prog="python -m race.tune")
     ap.add_argument("--trials", type=int, default=40)
     ap.add_argument("--seconds", type=float, default=30)
-    ap.add_argument("--scenarios", default="ideal,latency")
+    ap.add_argument("--scenarios", default="ideal,latency,shadow")
+    ap.add_argument("--seeds", default="1,2", help="simulator noise seeds; several seeds avoid tuning to one lucky run")
     ap.add_argument("--config", default="configs/config.yaml")
     ap.add_argument("--out", default="configs/tuned.yaml")
     ap.add_argument("--seed", type=int, default=0)
@@ -63,8 +65,9 @@ def main():
     current = asdict(load_control(a.config))
     trials = [current] + [{**current, **{k: round(rng.uniform(*r), 3) for k, r in SPACE.items()}} for _ in range(a.trials)]
     scenarios = a.scenarios.split(",")
+    seeds = [int(s) for s in a.seeds.split(",")]
     with Pool() as pool:
-        results = pool.map(evaluate, [(t, scenarios, a.seconds, a.config) for t in trials])
+        results = pool.map(evaluate, [(t, scenarios, a.seconds, a.config, seeds) for t in trials])
     results.sort(key=lambda r: -r[1])
     print(f"{'score':>8} {'distance':>9} {'departures':>10}")
     for params, score, dist, dep in results[:5]:

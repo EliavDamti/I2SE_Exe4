@@ -28,7 +28,8 @@ SCENARIOS = {
     "ideal": {},
     "latency": {"cmd_delay_frames": 3, "noise_sigma": 10},
     "dim": {"brightness": 0.5},
-    "shadow": {"shadow_strength": 0.5},
+    "shadow": {"shadow_strength": 0.3},
+    "hard_shadow": {"shadow_strength": 0.5},     # known weak spot: shadowed floor looks as dark as the road
     "glare": {"glare_strength": 0.7},
     "no_markings": {"markings": False},
 }
