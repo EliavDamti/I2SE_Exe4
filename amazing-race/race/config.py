@@ -8,6 +8,7 @@ import yaml
 class VisionConfig:
     proc_width: int = 320            # frames are shrunk to this width for speed
     horizon: float = 0.34            # image row (fraction of height) where the floor meets the horizon
+    lane_slope: float = 9.0          # starting guess: lane width in px per px below the horizon (learned online afterwards)
     roi_top: float = 0.40            # ignore the image above this fraction (sky / horizon)
     auto_threshold: bool = True      # find the dark-road level per frame (Otsu); False = use dark_max
     dark_max: int = 100              # gray level below which a pixel is road

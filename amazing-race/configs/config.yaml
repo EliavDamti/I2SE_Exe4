@@ -16,6 +16,7 @@ sim:
 vision:
   proc_width: 320        # frames are shrunk to this width for speed
   horizon: 0.34          # where the floor meets the horizon (fraction of image height)
+  lane_slope: 9.0        # starting guess of lane width (px) per image row below the horizon; 0 = learn only
   roi_top: 0.40          # ignore the top part of the image (above the horizon)
   auto_threshold: true   # adapt the "dark road" level per frame
   dark_max: 100          # used when auto_threshold is false (and as the start value)

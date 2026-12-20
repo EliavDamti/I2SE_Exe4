@@ -22,7 +22,7 @@ class LaneDetector:
     def __init__(self, cfg: VisionConfig | None = None):
         self.cfg = cfg or VisionConfig()
         self._dark = float(self.cfg.dark_max)
-        self._slope = None          # lane width (px) per pixel below the horizon, learned from clean rows
+        self._slope = self.cfg.lane_slope or None   # lane width (px) per pixel below the horizon; refined from clean rows
 
     # -- step 1: which pixels are road? ---------------------------------
     def road_mask(self, small):
