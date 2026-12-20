@@ -17,6 +17,10 @@ class SimConfig:
     cam_forward_m: float = 0.08      # camera position ahead of the rear axle
     view_range_m: float = 3.0        # beyond this the floor fades into the horizon color
     noise_sigma: float = 4.0         # sensor noise (0 = off)
+    brightness: float = 1.0          # global light level (0.5 = dim room)
+    shadow_strength: float = 0.0     # 0..1: dark diagonal shadow bands lying on the floor
+    glare_strength: float = 0.0      # 0..1: bright light reflection blob on the floor
+    markings: bool = True            # False = no white dashes (curbs stay)
     # car (kinematic bicycle with actuator lag)
     wheelbase_m: float = 0.17
     max_steer_deg: float = 30.0

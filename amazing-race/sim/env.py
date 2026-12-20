@@ -16,7 +16,7 @@ class FpvSim:
 
     def __init__(self, track="oval", cfg: SimConfig | None = None, seed=0):
         self.cfg = cfg or SimConfig()
-        self.track = build_track(track, self.cfg.lane_width_m, self.cfg.px_per_m)
+        self.track = build_track(track, self.cfg.lane_width_m, self.cfg.px_per_m, self.cfg.markings)
         self.cam = GroundCamera(self.cfg)
         self.rng = np.random.default_rng(seed)
         self.dt = 1.0 / self.cfg.fps
@@ -116,7 +116,17 @@ class FpvSim:
         img = cv2.remap(tr.texture, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR,
                         borderMode=cv2.BORDER_CONSTANT, borderValue=(165, 160, 150)).astype(np.float32)
         fog = cam.fog[..., None]
-        img = img * (1 - fog) + WALL * fog
+        cfg = self.cfg
+        if cfg.shadow_strength > 0:      # shadow bands are fixed on the floor, so they sweep past as the car drives
+            band = ((wx * 0.8 + wy * 0.6) % 1.6) < 0.5
+            img *= (1 - cfg.shadow_strength * band)[..., None]
+        if cfg.glare_strength > 0:       # a soft bright spot on the floor ahead (ceiling light reflection)
+            h, w = img.shape[:2]
+            yy, xx = np.mgrid[0:h, 0:w]
+            blob = np.exp(-(((xx - 0.65 * w) / (0.18 * w)) ** 2 + ((yy - 0.75 * h) / (0.12 * h)) ** 2))
+            img += (255 * cfg.glare_strength * blob)[..., None]
+        img *= cfg.brightness
+        img = img * (1 - fog) + WALL * cfg.brightness * fog
         img = cv2.GaussianBlur(img, (3, 3), 0)
         if self.cfg.noise_sigma > 0:
             img += self.rng.normal(0, self.cfg.noise_sigma, img.shape)

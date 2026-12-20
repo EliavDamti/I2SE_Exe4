@@ -57,7 +57,7 @@ def _resample(poly, step):
     return np.stack([np.interp(grid, s, closed[:, 0]), np.interp(grid, s, closed[:, 1])], 1), s[-1]
 
 
-def build_track(name="oval", lane_width=0.45, ppm=200) -> Track:
+def build_track(name="oval", lane_width=0.45, ppm=200, markings=True) -> Track:
     if name not in TRACKS:
         raise ValueError(f"unknown track '{name}', choose from {list(TRACKS)}")
     center, length = _resample(_catmull_rom(TRACKS[name]), STEP)
@@ -75,7 +75,7 @@ def build_track(name="oval", lane_width=0.45, ppm=200) -> Track:
     origin = (x0, y1)
     tex = np.full((int((y1 - y0) * ppm), int((x1 - x0) * ppm), 3), FLOOR, np.uint8)
     track = Track(name, center, heading, curvature, length, lane_width, tex, origin, ppm)
-    _paint(track)
+    _paint(track, markings)
     return track
 
 
@@ -89,7 +89,7 @@ def _px(track, pts):
     return np.round(np.stack([x, y], 1)).astype(np.int32)
 
 
-def _paint(track):
+def _paint(track, markings=True):
     tex, w, n = track.texture, track.width, len(track.center)
     idx = np.arange(n)
     left, right = _offset(track, idx, w / 2), _offset(track, idx, -w / 2)
@@ -106,7 +106,7 @@ def _paint(track):
     # white dashed lines just inside both edges: 12 cm on / 12 cm off
     dash = int(0.12 / STEP)
     lw = max(2, int(0.03 * track.ppm))
-    for side in (+1, -1):
+    for side in ((+1, -1) if markings else ()):
         pts = _px(track, _offset(track, idx, side * (w / 2 - 0.04)))
         for a in range(0, n, 2 * dash):
             seg = pts[a:a + dash + 1]
