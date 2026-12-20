@@ -46,3 +46,8 @@ stop on exit. Wheel 0/50/100 maps to steering byte 0x40/0x80/0xC0, Speed 0-100 m
 Safety: the only throttle value known to be safe is 0x8A (gentle forward), so `--throttle-max` defaults to it.
 Raise it step by step (e.g. 0x8E, 0x92, ...) with the car lifted or in an open space. The steering direction (higher byte = right)
 follows the reference script's `D` key and still has to be confirmed on the car.
+
+## Bench check before autonomous driving
+
+`python -m scripts.car_check steer|speed|keys` (add `--dry-run` to only print the packets). `steer` sweeps the wheel so you can confirm
+left/right, `speed` steps Speed up to `--max-speed` (default 30 %), `keys` is live keyboard control. Ctrl+C or leaving always sends stop.
